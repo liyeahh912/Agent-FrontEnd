@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerMind 300 - 会话级RAG缓存智能Agent</title>
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Vue Router CDN -->
+    <script src="https://unpkg.com/vue-router@4"></script>
+    <!-- Element Plus CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <!-- Element Plus JS -->
+    <script src="https://unpkg.com/element-plus"></script>
+    <!-- Element Plus Icons -->
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+    <!-- Axios for HTTP requests -->
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <!-- ECharts for charts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Favicon -->
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation Header -->
+        <el-header class="main-header">
+            <div class="header-container">
+                <div class="logo">
+                    <h1><i class="el-icon-cpu"></i> PowerMind 300</h1>
+                    <p class="subtitle">会话级RAG缓存智能Agent系统</p>
+                </div>
+                <el-menu 
+                    :default-active="activeMenu" 
+                    class="nav-menu" 
+                    mode="horizontal" 
+                    @select="handleMenuSelect"
+                    background-color="#545c64"
+                    text-color="#fff"
+                    active-text-color="#ffd04b">
+                    <el-menu-item index="/">首页</el-menu-item>
+                    <el-menu-item index="/chat">智能对话</el-menu-item>
+                    <el-menu-item index="/knowledge">知识库</el-menu-item>
+                    <el-menu-item index="/visualization">可视化分析</el-menu-item>
+                    <el-menu-item index="/data">数据采集</el-menu-item>
+                    <el-menu-item index="/settings">系统设置</el-menu-item>
+                </el-menu>
+                <div class="user-info">
+                    <el-dropdown @command="handleUserCommand">
+                        <span class="el-dropdown-link">
+                            <el-avatar :size="40" :src="userAvatar" class="user-avatar"></el-avatar>
+                            <span class="username">{{ userName }}</span>
+                            <i class="el-icon-arrow-down el-icon--right"></i>
+                        </span>
+                        <template #dropdown>
+                            <el-dropdown-menu>
+                                <el-dropdown-item command="profile">个人资料</el-dropdown-item>
+                                <el-dropdown-item command="settings">设置</el-dropdown-item>
+                                <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </template>
+                    </el-dropdown>
+                </div>
+            </div>
+        </el-header>
+
+        <!-- Main Content -->
+        <el-main class="main-content">
+            <router-view></router-view>
+        </el-main>
+
+        <!-- Footer -->
+        <el-footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-left">
+                    <p>© 2026 PowerMind 300 - 会话级RAG缓存智能Agent系统</p>
+                    <p>基于动态知识库加载 + 会话级缓存架构</p>
+                </div>
+                <div class="footer-right">
+                    <p>版本: v1.0.0</p>
+                    <p>技术支持: tech@powermind300.com</p>
+                </div>
+            </div>
+        </el-footer>
+    </div>
+
+    <!-- API Script -->
+    <script src="js/api.js"></script>
+    
+    <!-- Vue App Script -->
+    <script src="js/app.js"></script>
+</body>
+</html>

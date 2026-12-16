@@ -1,0 +1,331 @@
+{
+  "name": "data_collection_preprocessing",
+  "description": "数据采集与预处理模块，支持网页爬虫、API调用、文件上传、FTP/SFTP等多种数据源，提供数据清洗、特征工程、数据存储和标准化输出功能。包含测试数据库(test_data.db)用于功能验证，支持从数据库查询真实数据进行可视化分析",
+  "documents": [
+    "数据采集与预处理模块是Doris智能售电顾问系统中的基础数据服务层，负责从多种外部数据源获取电力相关原始数据",
+    "支持的数据采集方式：网页爬虫（电力交易中心、气象局）、API调用（天气、电价API）、文件上传（CSV/Excel/JSON）、FTP/SFTP、数据库直连、消息队列、邮件附件、对象存储、手工录入",
+    "数据清洗规则：列名标准化、数据类型转换、空值处理（删除/填充）、重复值处理、异常值处理、时间对齐",
+    "特征工程：时间特征（小时、星期、节假日）、节气特征、滞后值特征、技术指标特征",
+    "数据验证分级：一级验证（基础完整性）、二级验证（业务规则）、三级验证（高级规则），失败时记录警告日志",
+    "存储后端适配：支持文件存储（CSV/Parquet）和数据库存储（SQLite/PostgreSQL），可配置切换",
+    "输出格式：Pandas DataFrame、CSV、JSON、Parquet、Feather，统一标准化格式",
+    "性能需求：文件加载<1s（10万行以内）、特征工程<5s（单日数据）、网页采集<3s/请求、内存使用<500MB（30天数据）",
+    "可靠性需求：可用性99.5%、数据完整性零丢失、错误恢复断点续传、重试机制3次",
+    "安全需求：输入验证、文件上传限制、访问控制API Key、敏感信息环境变量、日志脱敏、爬虫合规",
+    "接口服务：数据查询服务（GET /api/v1/data/query）、任务提交服务（POST /api/v1/tasks/submit）、事件通知服务（POST /api/v1/subscriptions）、格式转换服务（POST /api/v1/transform）",
+    "典型交互场景：预测模块需要历史天气数据、运营人员上传Excel电价文件、定时采集电力交易中心数据",
+    "复用现有函数：load_table（utils/data_loader.py）、process_features（iTransformer/dataprocess.py）、feature_engineer_solar_terms、split_excel_by_hours、add_trade_day_column、add_weekday_column、add_time_column、save_res_to_csv、setup_logger",
+    "配置示例：通过configs/data_preprocessing.yaml配置数据源、处理规则、存储后端、输出格式",
+    "数据库表结构：raw_power_data（原始电力数据表）、processed_power_data（预处理后数据表）",
+    "数据源适配器架构：插件化设计，通过继承抽象基类实现具体适配器，配置文件定义参数",
+    "统一输出格式：无论数据来源，最终输出为符合项目规范的标准化DataFrame，列名和类型标准化",
+    "异步任务支持：耗时任务支持异步提交，提供进度查询和结果通知机制",
+    "事件驱动：支持数据更新、数据质量告警等事件的订阅与推送，便于实时响应",
+    "可扩展性：新增数据源只需实现DataSourceAdapter接口，新增文件格式扩展格式处理器"
+  ],
+  "tools": [
+    {
+      "name": "fetch_data",
+      "description": "从指定数据源采集数据，支持网页爬虫、API调用、FTP/SFTP等多种方式",
+      "parameters": {
+        "source_type": {
+          "type": "string",
+          "required": true,
+          "description": "数据源类型：web_crawler, api, ftp, file, database",
+          "enum": ["web_crawler", "api", "ftp", "file", "database"]
+        },
+        "source_name": {
+          "type": "string",
+          "required": true,
+          "description": "配置文件中定义的数据源名称，如weather_api, power_exchange"
+        },
+        "start_date": {
+          "type": "string",
+          "required": false,
+          "description": "开始日期，格式YYYY-MM-DD"
+        },
+        "end_date": {
+          "type": "string",
+          "required": false,
+          "description": "结束日期，格式YYYY-MM-DD"
+        },
+        "params": {
+          "type": "object",
+          "required": false,
+          "description": "额外参数，如地区、产品类型等"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回标准化DataFrame和采集元信息",
+        "properties": {
+          "status": "success/error",
+          "data": "标准化DataFrame",
+          "metadata": {
+            "rows_count": "数据条数",
+            "processing_time_ms": "处理时间",
+            "warnings": "警告信息"
+          }
+        }
+      }
+    },
+    {
+      "name": "process_data",
+      "description": "对数据进行清洗和特征工程处理",
+      "parameters": {
+        "data": {
+          "type": "object",
+          "required": true,
+          "description": "输入数据，可以是DataFrame或文件路径"
+        },
+        "cleaning_rules": {
+          "type": "object",
+          "required": false,
+          "description": "清洗规则配置，如空值处理策略、异常值阈值"
+        },
+        "feature_engineering": {
+          "type": "boolean",
+          "required": false,
+          "description": "是否执行特征工程，默认true"
+        },
+        "validation_level": {
+          "type": "string",
+          "required": false,
+          "description": "验证级别：strict, normal, relaxed",
+          "enum": ["strict", "normal", "relaxed"]
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回处理后的数据和验证结果",
+        "properties": {
+          "processed_data": "处理后的标准化DataFrame",
+          "validation_results": {
+            "passed": "验证通过的项目",
+            "warnings": "警告信息",
+            "errors": "错误信息"
+          },
+          "features_added": "添加的特征列表"
+        }
+      }
+    },
+    {
+      "name": "query_data",
+      "description": "查询已存储的数据，支持过滤和分页",
+      "parameters": {
+        "dataset": {
+          "type": "string",
+          "required": true,
+          "description": "数据集标识，如raw_power_data, processed_features"
+        },
+        "filters": {
+          "type": "object",
+          "required": false,
+          "description": "过滤条件，支持时间范围、地区、数据源类型等"
+        },
+        "columns": {
+          "type": "array",
+          "required": false,
+          "description": "需要返回的字段列表"
+        },
+        "format": {
+          "type": "string",
+          "required": false,
+          "description": "返回格式：dataframe, csv, json",
+          "enum": ["dataframe", "csv", "json"]
+        },
+        "limit": {
+          "type": "integer",
+          "required": false,
+          "description": "最大返回行数"
+        },
+        "offset": {
+          "type": "integer",
+          "required": false,
+          "description": "分页偏移量"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回查询结果和元信息",
+        "properties": {
+          "data": "查询结果数据",
+          "count": "总数据条数",
+          "schema": "数据schema信息",
+          "meta": {
+            "dataset": "数据集名称",
+            "filters_applied": "应用的过滤条件",
+            "processing_time_ms": "处理时间"
+          }
+        }
+      }
+    },
+    {
+      "name": "transform_data_format",
+      "description": "将用户数据转换为标准格式",
+      "parameters": {
+        "input_data": {
+          "type": "object",
+          "required": true,
+          "description": "输入数据，可以是文件或JSON对象"
+        },
+        "input_format": {
+          "type": "string",
+          "required": false,
+          "description": "输入格式：csv, excel, json, dataframe",
+          "enum": ["csv", "excel", "json", "dataframe"]
+        },
+        "target_format": {
+          "type": "string",
+          "required": false,
+          "description": "目标格式：dataframe, csv, json",
+          "enum": ["dataframe", "csv", "json"]
+        },
+        "column_mapping": {
+          "type": "object",
+          "required": false,
+          "description": "列名映射表，将源列名映射到标准列名"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回转换后的标准格式数据",
+        "properties": {
+          "transformed_data": "转换后的标准数据",
+          "mapping_applied": "应用的列名映射",
+          "conversion_stats": {
+            "original_columns": "原始列数",
+            "mapped_columns": "映射列数",
+            "unmapped_columns": "未映射列数"
+          }
+        }
+      }
+    },
+    {
+      "name": "validate_data_quality",
+      "description": "验证数据质量，检查完整性、业务规则和高级规则",
+      "parameters": {
+        "data": {
+          "type": "object",
+          "required": true,
+          "description": "待验证的数据"
+        },
+        "validation_level": {
+          "type": "string",
+          "required": false,
+          "description": "验证级别：level1, level2, level3",
+          "enum": ["level1", "level2", "level3"]
+        },
+        "rules": {
+          "type": "object",
+          "required": false,
+          "description": "自定义验证规则"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回验证结果和详细报告",
+        "properties": {
+          "overall_status": "整体状态：pass, warning, fail",
+          "validation_results": {
+            "level1": "一级验证结果",
+            "level2": "二级验证结果",
+            "level3": "三级验证结果"
+          },
+          "issues": {
+            "critical": "严重问题",
+            "warnings": "警告信息",
+            "suggestions": "改进建议"
+          },
+          "summary": {
+            "total_checks": "总检查项数",
+            "passed": "通过数",
+            "failed": "失败数",
+            "warnings": "警告数"
+          }
+        }
+      }
+    },
+    {
+      "name": "generate_data_report",
+      "description": "生成数据质量报告和统计分析",
+      "parameters": {
+        "data": {
+          "type": "object",
+          "required": true,
+          "description": "待分析的数据"
+        },
+        "report_type": {
+          "type": "string",
+          "required": false,
+          "description": "报告类型：quality, statistics, summary, visualization",
+          "enum": ["quality", "statistics", "summary", "visualization"]
+        },
+        "metrics": {
+          "type": "array",
+          "required": false,
+          "description": "需要计算的指标列表"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回数据报告和可视化结果",
+        "properties": {
+          "report": "文本报告内容",
+          "statistics": {
+            "basic_stats": "基本统计信息",
+            "quality_metrics": "质量指标",
+            "business_metrics": "业务指标"
+          },
+          "visualizations": {
+            "charts": "图表数据",
+            "tables": "汇总表格"
+          },
+          "recommendations": "数据质量改进建议"
+        }
+      }
+    }
+  ],
+  "config_examples": {
+    "data_source_config": {
+      "web_crawler": {
+        "enabled": true,
+        "max_concurrent": 5,
+        "rate_limit": 60,
+        "allowed_domains": ["exchange.example.com", "weather.example.com"],
+        "user_agent": "Doris-DataCollector/1.0"
+      },
+      "file_upload": {
+        "enabled": true,
+        "max_size_mb": 500,
+        "allowed_extensions": [".csv", ".xlsx", ".xls"],
+        "temp_dir": "data/temp/"
+      }
+    },
+    "processing_config": {
+      "cleaning": {
+        "time_alignment": true,
+        "zero_hour_to_prev_day": true,
+        "outlier_threshold_price": 3000
+      },
+      "feature_engineering": {
+        "enable_solar_term": true,
+        "enable_holiday": true,
+        "enable_lag_features": true
+      }
+    },
+    "storage_config": {
+      "backend": "file",
+      "file": {
+        "raw_dir": "data/raw/",
+        "processed_dir": "outputs/preprocessed/",
+        "format": "csv"
+      },
+      "database": {
+        "type": "sqlite",
+        "connection_string": "sqlite:///data/doris.db",
+        "table_prefix": "raw_"
+      }
+    }
+  }
+}

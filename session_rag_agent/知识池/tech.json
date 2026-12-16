@@ -1,0 +1,16 @@
+{
+  "name": "tech",
+  "description": "技术文档，包含编程语言、框架、数据库、部署、监控等技术信息",
+  "documents": [
+    "系统支持Python 3.9+，推荐使用FastAPI开发API，支持异步处理",
+    "数据库使用PostgreSQL 14，ORM采用SQLAlchemy，支持读写分离",
+    "缓存使用Redis 7.0，消息队列使用RabbitMQ 3.11",
+    "部署使用Docker和Kubernetes，CI/CD使用GitLab CI",
+    "监控使用Prometheus和Grafana，日志使用ELK Stack",
+    "前端使用React 18+TypeScript，后端使用FastAPI+PostgreSQL",
+    "支持数据库：PostgreSQL, MySQL, MongoDB, Redis, Elasticsearch",
+    "开发规范：代码风格遵循PEP8，使用Black格式化，Flake8检查",
+    "测试框架：单元测试使用pytest，集成测试使用pytest-asyncio",
+    "安全措施：JWT认证，RBAC权限控制，SQL注入防护，XSS防护"
+  ]
+}

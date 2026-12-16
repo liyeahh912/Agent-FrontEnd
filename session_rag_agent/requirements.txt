@@ -1,0 +1,30 @@
+# 会话级RAG缓存智能Agent依赖
+
+## 核心依赖
+openai>=1.0.0
+python-dotenv>=1.0.0
+
+## LangChain相关依赖（完整版需要）
+langchain>=0.1.0
+langchain-openai>=0.0.0
+langchain-community>=0.0.0
+langgraph>=0.0.0
+chromadb>=0.4.0
+faiss-cpu>=1.7.0  # 或 faiss-gpu 如果需要GPU支持
+
+## Web界面依赖
+streamlit>=1.28.0  # Web界面
+plotly>=5.17.0    # 图表可视化
+pandas>=2.0.0     # 数据处理
+
+## 可选依赖
+tiktoken>=0.5.0  # Token计数
+pydantic>=2.0.0  # 数据验证
+fastapi>=0.100.0  # Web API
+uvicorn>=0.23.0  # ASGI服务器
+
+## 开发依赖
+pytest>=7.0.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.0.0

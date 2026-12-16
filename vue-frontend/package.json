@@ -1,0 +1,26 @@
+{
+  "name": "powermind-300-frontend",
+  "version": "1.0.0",
+  "description": "PowerMind 300 - 会话级RAG缓存智能Agent系统前端",
+  "main": "index.html",
+  "scripts": {
+    "start": "live-server --port=8080 --open=index.html",
+    "dev": "live-server --port=8080 --open=index.html",
+    "build": "echo 'Build complete'",
+    "test": "echo 'No tests specified'"
+  },
+  "keywords": [
+    "vue",
+    "element-plus",
+    "rag",
+    "ai",
+    "chat",
+    "visualization"
+  ],
+  "author": "PowerMind Team",
+  "license": "MIT",
+  "dependencies": {
+    "live-server": "^1.2.2"
+  },
+  "devDependencies": {}
+}

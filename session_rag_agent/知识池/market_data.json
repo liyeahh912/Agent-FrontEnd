@@ -1,0 +1,141 @@
+{
+  "name": "market_data",
+  "description": "电力市场数据，包括价格、成交量、趋势分析等市场信息，支持可视化工具调用",
+  "documents": [
+    "山东电力市场日前价格在-100到100元/MWh之间波动，平均价格为50元/MWh",
+    "实时价格波动较大，最高可达150元/MWh，最低可达-150元/MWh，波动率30%",
+    "成交量通常在1000-5000MWh之间，日均成交量3000MWh",
+    "价格趋势：总体呈温和上升趋势，年增长率约5-8%",
+    "峰谷价差：高峰时段价格80-100元/MWh，低谷时段-50至-80元/MWh",
+    "季节性波动：夏季用电高峰价格较高，冬季相对平稳",
+    "区域差异：鲁中地区价格较高，鲁东地区价格相对较低",
+    "价格预测模型：基于历史数据、天气因素、负荷预测的机器学习模型",
+    "市场参与者：发电企业50家，售电公司30家，大用户20家",
+    "交易品种：日前交易、实时交易、中长期合约、辅助服务",
+    "可视化工具：支持价格趋势可视化、成交量可视化、市场报告生成",
+    "价格趋势可视化工具：调用visualize_price_trend工具，生成价格波动图表，支持日前价格和实时价格可视化",
+    "成交量可视化工具：调用visualize_volume_trend工具，生成成交量图表，显示成交量分布和趋势",
+    "市场报告生成工具：调用generate_market_report工具，生成电力市场日报，包含价格和成交量分析",
+    "工具调用方法：当用户询问'可视化价格趋势'、'生成价格图表'、'显示成交量'、'生成市场报告'时，系统会自动调用相应工具",
+    "可视化输出格式：文本形式的图表，包含统计信息、分布直方图、价格示例和市场分析",
+    "工具参数：可视化工具支持自定义时间范围、价格类型（日前/实时）、图表标题等参数"
+  ],
+  "tools": [
+    {
+      "name": "visualize_price_trend",
+      "description": "可视化电力市场价格趋势，生成价格波动图表",
+      "parameters": {
+        "price_type": {
+          "type": "string",
+          "required": false,
+          "description": "价格类型：day_ahead（日前价格）、real_time（实时价格）、both（两者都显示）",
+          "enum": ["day_ahead", "real_time", "both"]
+        },
+        "time_range": {
+          "type": "string",
+          "required": false,
+          "description": "时间范围：24h（24小时）、7d（7天）、30d（30天）",
+          "enum": ["24h", "7d", "30d"]
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": "图表标题"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回价格趋势图表和统计分析",
+        "properties": {
+          "chart": "文本形式的图表",
+          "statistics": {
+            "min_price": "最低价格",
+            "max_price": "最高价格",
+            "avg_price": "平均价格",
+            "price_range": "价格波动范围",
+            "data_points": "数据点数"
+          },
+          "analysis": "市场分析建议"
+        }
+      },
+      "usage_examples": [
+        "可视化一下电力市场价格趋势",
+        "生成日前价格波动图表",
+        "显示最近7天的实时价格走势",
+        "给我看看价格分布情况"
+      ]
+    },
+    {
+      "name": "visualize_volume_trend",
+      "description": "可视化电力市场成交量趋势，生成成交量图表",
+      "parameters": {
+        "time_range": {
+          "type": "string",
+          "required": false,
+          "description": "时间范围：24h（24小时）、7d（7天）、30d（30天）",
+          "enum": ["24h", "7d", "30d"]
+        },
+        "title": {
+          "type": "string",
+          "required": false,
+          "description": "图表标题"
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回成交量图表和统计分析",
+        "properties": {
+          "chart": "文本形式的图表",
+          "statistics": {
+            "min_volume": "最低成交量",
+            "max_volume": "最高成交量",
+            "avg_volume": "平均成交量",
+            "total_volume": "总成交量"
+          },
+          "analysis": "成交量分析"
+        }
+      },
+      "usage_examples": [
+        "可视化一下成交量趋势",
+        "生成成交量图表",
+        "显示最近24小时的成交量",
+        "看看成交量分布"
+      ]
+    },
+    {
+      "name": "generate_market_report",
+      "description": "生成电力市场日报，包含价格和成交量分析",
+      "parameters": {
+        "report_type": {
+          "type": "string",
+          "required": false,
+          "description": "报告类型：daily（日报）、weekly（周报）、monthly（月报）",
+          "enum": ["daily", "weekly", "monthly"]
+        },
+        "include_visualizations": {
+          "type": "boolean",
+          "required": false,
+          "description": "是否包含可视化图表",
+          "default": true
+        }
+      },
+      "returns": {
+        "type": "object",
+        "description": "返回市场报告",
+        "properties": {
+          "report": "市场报告内容",
+          "date": "报告日期",
+          "summary": "市场总结",
+          "recommendations": "交易建议",
+          "visualizations": "可视化图表（如果包含）"
+        }
+      },
+      "usage_examples": [
+        "生成一份电力市场日报",
+        "给我今天的市场报告",
+        "生成周度市场分析",
+        "创建市场总结报告"
+      ]
+    }
+  ]
+}
